@@ -1,0 +1,240 @@
+/**
+ * ============================================================
+ * 魔鏡魔鏡話語變身術 — 動畫特效樣式表 (animations.css)
+ * ============================================================
+ * 設計原則：
+ * - 回饋明確、節奏柔和不刺眼，避免快速閃爍。
+ * - 完整支援系統 prefers-reduced-motion 與 config.js 的 ENABLE_ANIMATION 開關。
+ * ============================================================
+ */
+
+/* 魔鏡精靈漂浮動畫 */
+@keyframes mirrorFloat {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-9px);
+    }
+}
+
+.anim-float {
+    animation: mirrorFloat 3.2s ease-in-out infinite;
+}
+
+/* NPC 輕微呼吸動畫 */
+@keyframes npcBreathe {
+    0%, 100% {
+        transform: translateY(0px) scaleY(1);
+    }
+    50% {
+        transform: translateY(-3px) scaleY(1.014);
+    }
+}
+
+.anim-breathe {
+    transform-origin: center bottom;
+    animation: npcBreathe 3.4s ease-in-out infinite;
+}
+
+/* 角色切換表情微彈跳 */
+@keyframes npcPop {
+    0% {
+        transform: scale(0.95);
+    }
+    55% {
+        transform: scale(1.04);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.anim-pop {
+    animation: npcPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 漫畫對話框彈出動畫 */
+@keyframes bubblePop {
+    0% {
+        transform: scale(0.96);
+        opacity: 0.75;
+    }
+    60% {
+        transform: scale(1.015);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.anim-bubble-pop {
+    animation: bubblePop 0.28s ease-out;
+}
+
+/* 尖刺警告：畫面短暫震動 */
+@keyframes stageShake {
+    0%, 100% { transform: translateX(0); }
+    15% { transform: translateX(-7px) rotate(-0.4deg); }
+    35% { transform: translateX(7px) rotate(0.4deg); }
+    55% { transform: translateX(-5px); }
+    75% { transform: translateX(4px); }
+}
+
+.anim-shake {
+    animation: stageShake 0.45s ease-in-out;
+}
+
+/* 尖刺警告紅色覆蓋層淡入淡出 */
+@keyframes spikeFlash {
+    0% { opacity: 0; transform: scale(1.04); }
+    20% { opacity: 1; transform: scale(1); }
+    75% { opacity: 0.9; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1); }
+}
+
+.spike-warning-overlay.is-active {
+    animation: spikeFlash 0.92s ease-out forwards;
+}
+
+/* 成功時的魔法亮光 */
+@keyframes magicGlow {
+    0% { opacity: 0; }
+    30% { opacity: 0.95; }
+    100% { opacity: 0; }
+}
+
+.magic-glow-overlay.is-active {
+    animation: magicGlow 1.35s ease-out forwards;
+}
+
+/* 通關星星粒子綻放 */
+@keyframes sparkleBurst {
+    0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.4) rotate(0deg);
+    }
+    30% {
+        opacity: 1;
+        transform: translateY(-10px) scale(1.15) rotate(25deg);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-48px) scale(0.8) rotate(70deg);
+    }
+}
+
+/* 能量增減 +20 / -5 浮動文字 */
+@keyframes energyFloatUp {
+    0% {
+        opacity: 0;
+        transform: translateY(8px) scale(0.85);
+    }
+    25% {
+        opacity: 1;
+        transform: translateY(-6px) scale(1.15);
+    }
+    80% {
+        opacity: 1;
+        transform: translateY(-18px) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-28px) scale(0.95);
+    }
+}
+
+.anim-float-up {
+    animation: energyFloatUp 1.2s ease-out forwards;
+}
+
+/* 關卡解鎖動畫 */
+@keyframes stageUnlock {
+    0% {
+        transform: scale(0.9);
+        box-shadow: 0 0 0 0 rgba(255, 217, 61, 0.9);
+    }
+    50% {
+        transform: scale(1.03);
+        box-shadow: 0 0 0 14px rgba(255, 217, 61, 0);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 6px 6px 0 var(--color-ink);
+    }
+}
+
+.anim-stage-unlock {
+    animation: stageUnlock 0.9s ease-out;
+}
+
+/* 語音錄音呼吸脈衝 */
+@keyframes recordPulse {
+    0%, 100% {
+        box-shadow: 4px 4px 0 var(--color-ink), 0 0 0 0 rgba(255, 82, 82, 0.65);
+    }
+    50% {
+        box-shadow: 4px 4px 0 var(--color-ink), 0 0 0 10px rgba(255, 82, 82, 0);
+    }
+}
+
+/* 漫畫角色情緒小符號微動 */
+@keyframes angerPulse {
+    0%, 100% { transform: translate(205px, 72px) scale(1); }
+    50% { transform: translate(205px, 72px) scale(1.12); }
+}
+
+.fx-anger-mark {
+    animation: angerPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes sweatSlide {
+    0%, 100% { transform: translate(204px, 102px); opacity: 0.95; }
+    50% { transform: translate(204px, 110px); opacity: 1; }
+}
+
+.fx-sweat-drop {
+    animation: sweatSlide 1.8s ease-in-out infinite;
+}
+
+@keyframes happyTwinkle {
+    0%, 100% { transform: translate(208px, 68px) scale(0.92); }
+    50% { transform: translate(208px, 68px) scale(1.12); }
+}
+
+.fx-happy-sparkle {
+    animation: happyTwinkle 1.6s ease-in-out infinite;
+}
+
+/* 首頁漂浮小星星 */
+@keyframes sparkDrift {
+    0%, 100% { transform: translateY(0) scale(1); opacity: 0.85; }
+    50% { transform: translateY(-10px) scale(1.15); opacity: 1; }
+}
+
+.float-spark {
+    animation: sparkDrift 3.6s ease-in-out infinite;
+}
+.float-spark.s2 { animation-delay: 0.8s; }
+.float-spark.s3 { animation-delay: 1.5s; }
+.float-spark.s4 { animation-delay: 2.2s; }
+
+/* ============================================================
+   尊重 prefers-reduced-motion 與 config.js 動畫關閉開關
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+body.no-animations *,
+body.no-animations *::before,
+body.no-animations *::after {
+    animation: none !important;
+    transition: none !important;
+}

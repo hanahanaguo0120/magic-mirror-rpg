@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>魔鏡魔鏡話語變身術｜好好說話・我訊息練習</title>
+    <meta name="description" content="專為台灣國小三、四年級學生設計的校園情境式 RPG 社會情緒學習（SEL）對話遊戲，一起練習用「我訊息」好好說話！">
+
+    <!-- 線上字型（離線時自動回退至本機圓體與微軟正黑體，不影響遊戲執行） -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+
+    <!-- 樣式表：基礎樣式、動畫效果、RWD 響應式版面 -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <div id="app-root" class="app-root">
+
+        <!-- ============================================================
+             畫面一：遊戲首頁 (screen-home)
+             ============================================================ -->
+        <section id="screen-home" class="screen screen-home is-active" aria-label="遊戲首頁" aria-hidden="false">
+            <div id="home-bg-slot" class="scene-bg-layer"></div>
+            <div class="comic-speedlines-layer" aria-hidden="true"></div>
+            <div class="home-sparkles" aria-hidden="true">
+                <span class="float-spark s1">✦</span>
+                <span class="float-spark s2">★</span>
+                <span class="float-spark s3">✦</span>
+                <span class="float-spark s4">★</span>
+            </div>
+
+            <div class="home-content">
+                <div class="home-badge-pill">校園 SEL 冒險 RPG</div>
+
+                <header class="home-title-block">
+                    <h1 class="comic-main-title">
+                        <span class="title-line-top">魔鏡魔鏡</span>
+                        <span class="title-line-bottom">話語變身術</span>
+                    </h1>
+                    <p class="comic-subtitle">好好說話・我訊息練習</p>
+                </header>
+
+                <div class="home-hero-stage">
+                    <div id="home-mirror-slot" class="mirror-hero-slot anim-float"></div>
+                </div>
+
+                <div class="home-actions">
+                    <button id="btn-start-adventure" type="button" class="comic-btn btn-primary btn-xl">
+                        <span class="btn-icon" aria-hidden="true">⚡</span>
+                        <span>開始冒險</span>
+                    </button>
+                    <button id="btn-open-help" type="button" class="comic-btn btn-yellow btn-lg">
+                        <span class="btn-icon" aria-hidden="true">📖</span>
+                        <span>遊戲說明</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             畫面二：故事引導 (screen-intro)
+             ============================================================ -->
+        <section id="screen-intro" class="screen screen-intro" aria-label="故事引導" aria-hidden="true">
+            <div id="intro-bg-slot" class="scene-bg-layer"></div>
+            <div class="comic-halftone-overlay" aria-hidden="true"></div>
+
+            <div class="intro-shell">
+                <div class="intro-top-bar">
+                    <span class="comic-tag tag-purple">故事序章</span>
+                    <button id="btn-intro-skip" type="button" class="comic-btn btn-white btn-sm">跳過說明 ▶</button>
+                </div>
+
+                <div class="intro-character-stage">
+                    <div id="intro-mirror-slot" class="mirror-intro-slot anim-float"></div>
+                </div>
+
+                <div id="intro-dialogue-box" class="rpg-dialogue-panel" role="button" tabindex="0" aria-label="點擊繼續對話">
+                    <div class="rpg-speaker-tag" id="intro-speaker">魔鏡精靈</div>
+                    <p id="intro-dialogue-text" class="rpg-dialogue-text"></p>
+                    <div class="rpg-dialogue-footer">
+                        <div id="intro-step-dots" class="step-dots" aria-hidden="true"></div>
+                        <button id="btn-intro-next" type="button" class="comic-btn btn-primary btn-md">點擊繼續 ▼</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             畫面三：關卡選擇 (screen-stages)
+             ============================================================ -->
+        <section id="screen-stages" class="screen screen-stages" aria-label="關卡選擇" aria-hidden="true">
+            <div class="stages-bg-pattern" aria-hidden="true"></div>
+
+            <div class="stages-shell">
+                <header class="stages-header">
+                    <div class="stages-header-left">
+                        <button id="btn-stages-home" type="button" class="comic-btn btn-white btn-sm">◀ 回首頁</button>
+                        <div>
+                            <h2 class="stages-title">校園冒險地圖</h2>
+                            <p class="stages-subtitle">選擇一個校園情境，施展「我訊息」魔法吧！</p>
+                        </div>
+                    </div>
+                    <div class="stages-header-right">
+                        <div class="mini-energy-pill">
+                            <span aria-hidden="true">✨</span>
+                            <span>魔鏡能量：</span>
+                            <strong id="stages-energy-text">40 / 100</strong>
+                        </div>
+                        <button id="btn-view-complete" type="button" class="comic-btn btn-green btn-sm" hidden>🏆 查看通關成果</button>
+                    </div>
+                </header>
+
+                <div id="stage-cards-grid" class="stage-cards-grid">
+                    <!-- 由 ui.js 動態渲染三個校園關卡 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             畫面四：RPG 核心對話畫面 (screen-game)
+             ============================================================ -->
+        <section id="screen-game" class="screen screen-game" aria-label="RPG 對話挑戰" aria-hidden="true">
+            <div class="game-layout">
+
+                <!-- A. 上方狀態列 -->
+                <header class="game-hud">
+                    <div class="hud-left">
+                        <button id="btn-back-stages" type="button" class="comic-btn btn-white btn-hud" title="返回關卡選擇">
+                            <span>◀ 地圖</span>
+                        </button>
+                        <div class="hud-title-group">
+                            <span class="hud-game-badge">話語變身術</span>
+                            <span id="hud-stage-index" class="hud-stage-num">1/3</span>
+                            <h2 id="hud-stage-title" class="hud-stage-name">走廊擦撞</h2>
+                        </div>
+                    </div>
+
+                    <div class="hud-right">
+                        <div class="energy-widget" aria-label="魔鏡能量">
+                            <div class="energy-label-row">
+                                <span class="energy-title">✨ 魔鏡能量</span>
+                                <span id="energy-value" class="energy-value">40 / 100</span>
+                            </div>
+                            <div class="energy-track">
+                                <div id="energy-bar-fill" class="energy-fill" style="width: 40%;"></div>
+                            </div>
+                            <span id="energy-float-badge" class="energy-float-badge" aria-live="polite"></span>
+                        </div>
+
+                        <button id="btn-sound-toggle" type="button" class="comic-btn btn-yellow btn-hud btn-sound" aria-label="切換音效開關" aria-pressed="true">
+                            🔊
+                        </button>
+                    </div>
+                </header>
+
+                <!-- B. 中央遊戲場景（漫畫 RPG 舞台） -->
+                <main id="game-stage-area" class="game-stage-area">
+                    <div id="game-bg-slot" class="scene-bg-layer"></div>
+                    <div class="stage-comic-frame" aria-hidden="true"></div>
+
+                    <!-- 尖刺警告紅色速度線覆蓋層 -->
+                    <div id="spike-warning-overlay" class="spike-warning-overlay" aria-hidden="true">
+                        <div class="spike-speedlines"></div>
+                        <div class="spike-badge">⚡ 尖刺話語警告！</div>
+                    </div>
+
+                    <!-- 通關魔法發光與星星粒子覆蓋層 -->
+                    <div id="magic-glow-overlay" class="magic-glow-overlay" aria-hidden="true"></div>
+                    <div id="sparkle-particle-layer" class="sparkle-particle-layer" aria-hidden="true"></div>
+
+                    <!-- 簡短情境旁白條 -->
+                    <div class="stage-narration-banner">
+                        <span class="narration-tag">情境</span>
+                        <p id="stage-narration-text" class="stage-narration-text"></p>
+                    </div>
+
+                    <!-- 角色立繪與漫畫式對話框並排／直向排列 -->
+                    <div class="stage-actors-grid">
+                        <div class="npc-visual-column">
+                            <div id="game-npc-slot" class="npc-portrait-slot anim-breathe"></div>
+                            <div class="npc-plate">
+                                <span id="npc-name-tag" class="npc-name-tag">阿翔</span>
+                                <span id="npc-role-tag" class="npc-role-tag">抱著一疊書的同學</span>
+                            </div>
+                        </div>
+
+                        <div class="npc-dialogue-column">
+                            <div id="npc-dialogue-bubble" class="comic-speech-bubble" role="button" tabindex="0" title="點擊可立即顯示完整句子">
+                                <div class="bubble-meta-row">
+                                    <span id="npc-mood-badge" class="npc-mood-badge mood-angry">生氣中</span>
+                                    <span class="bubble-tap-hint">點擊可加速文字</span>
+                                </div>
+                                <p id="npc-dialogue-text" class="npc-dialogue-text"></p>
+                            </div>
+
+                            <!-- 顯示學生剛剛說出的話（純文字安全渲染） -->
+                            <div id="player-last-reply" class="player-last-reply" hidden>
+                                <span class="player-reply-label">你剛剛說：</span>
+                                <span id="player-last-reply-text" class="player-reply-text"></span>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+
+                <!-- C. 玩家對話區 -->
+                <section class="player-dock" aria-label="玩家輸入與回饋區">
+                    <!-- 魔鏡精靈即時回饋與三要素進度 -->
+                    <div class="mirror-feedback-bar">
+                        <div id="mirror-mini-slot" class="mirror-mini-slot"></div>
+                        <div class="mirror-feedback-content">
+                            <div class="mirror-feedback-head">
+                                <span class="prompt-call">換你說說看！</span>
+                                <div class="memory-chips" aria-label="本關我訊息收集狀態">
+                                    <span id="mem-chip-emotion" class="mem-chip">心情</span>
+                                    <span id="mem-chip-event" class="mem-chip">事件</span>
+                                    <span id="mem-chip-need" class="mem-chip">希望</span>
+                                </div>
+                            </div>
+                            <p id="mirror-feedback-text" class="mirror-feedback-text" aria-live="polite">
+                                試著說出你的心情、發生的事，還有你希望他怎麼做喔！
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 語音狀態提醒條 -->
+                    <div id="voice-status-banner" class="voice-status-banner" role="status" aria-live="polite"></div>
+
+                    <!-- 過關後的下一關行動條（過關時顯示，停用原本送出按鈕） -->
+                    <div id="next-stage-bar" class="next-stage-bar" hidden>
+                        <div class="next-stage-info">
+                            <span class="next-stage-star" aria-hidden="true">🌟</span>
+                            <span id="next-stage-badge-text" class="next-stage-badge-text">話語變身成功！獲得完整表達徽章！</span>
+                        </div>
+                        <button id="btn-next-stage" type="button" class="comic-btn btn-green btn-lg">
+                            <span>前往下一關 ▶</span>
+                        </button>
+                    </div>
+
+                    <!-- 多行輸入框與操作按鈕 -->
+                    <div id="player-input-row" class="player-input-row">
+                        <div class="textarea-wrapper">
+                            <textarea
+                                id="player-input"
+                                class="player-textarea"
+                                rows="2"
+                                maxlength="180"
+                                placeholder="你想對他說些什麼呢？"
+                                aria-label="輸入你想對角色說的話"
+                            ></textarea>
+                            <span id="char-count" class="char-count" aria-hidden="true">0 / 180</span>
+                        </div>
+
+                        <div class="player-action-buttons">
+                            <button id="btn-voice" type="button" class="comic-btn btn-sky btn-action" aria-pressed="false">
+                                <span class="voice-wave-icon" aria-hidden="true">🎤</span>
+                                <span id="btn-voice-text">語音輸入</span>
+                            </button>
+                            <button id="btn-hint" type="button" class="comic-btn btn-yellow btn-action">
+                                <span aria-hidden="true">💡</span>
+                                <span>魔鏡提示</span>
+                            </button>
+                            <button id="btn-submit" type="button" class="comic-btn btn-primary btn-action btn-submit-main">
+                                <span aria-hidden="true">✨</span>
+                                <span>送出</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <!-- ============================================================
+             畫面五：通關成果 (screen-complete)
+             ============================================================ -->
+        <section id="screen-complete" class="screen screen-complete" aria-label="通關成果" aria-hidden="true">
+            <div class="complete-bg-rays" aria-hidden="true"></div>
+
+            <div class="complete-shell">
+                <div class="complete-hero">
+                    <div class="complete-glow-ring" aria-hidden="true"></div>
+                    <div id="complete-mirror-slot" class="mirror-complete-slot anim-float"></div>
+                    <div class="complete-energy-pill">
+                        <span>✨ 魔鏡能量滿滿：</span>
+                        <strong id="complete-energy-value">100 / 100</strong>
+                    </div>
+                </div>
+
+                <h2 id="complete-title" class="complete-title">恭喜你完成了話語變身挑戰！</h2>
+                <p id="complete-summary" class="complete-summary">你已經練習了說出自己的感受，也試著讓別人知道你希望他怎麼做。</p>
+                <p id="complete-subnote" class="complete-subnote"></p>
+
+                <!-- 三個已完成關卡的徽章 -->
+                <div id="complete-badges-grid" class="complete-badges-grid"></div>
+
+                <!-- 學習反思問題 -->
+                <div class="reflection-box">
+                    <span class="reflection-tag">💭 魔鏡小反思</span>
+                    <p id="complete-reflection-question" class="reflection-question">
+                        如果明天在學校遇到類似的事情，你想試著怎麼說呢？
+                    </p>
+                </div>
+
+                <div class="complete-actions">
+                    <button id="btn-play-again" type="button" class="comic-btn btn-primary btn-lg">🔄 再玩一次</button>
+                    <button id="btn-complete-stages" type="button" class="comic-btn btn-yellow btn-lg">🗺️ 返回關卡選擇</button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ============================================================
+         彈出視窗一：遊戲說明 (modal-help)
+         ============================================================ -->
+    <div id="modal-help" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="help-modal-title" aria-hidden="true">
+        <div class="comic-modal modal-md">
+            <div class="modal-header">
+                <h3 id="help-modal-title" class="modal-title">📖 什麼是「我訊息」話語變身術？</h3>
+                <button type="button" class="modal-close-btn" data-close-modal="modal-help" aria-label="關閉視窗">✕</button>
+            </div>
+            <div class="modal-body">
+                <p class="help-lead">遇到讓人不開心或著急的事時，直接罵人會讓話語長出尖刺。試著用「我訊息」三步驟把話變身吧！</p>
+                <div class="help-steps-list">
+                    <div class="help-step-item step-emotion">
+                        <span class="step-num">1</span>
+                        <div>
+                            <strong>說出我的感受（我覺得……）</strong>
+                            <p>例如：我覺得很生氣、有點著急、好累、很委屈。</p>
+                        </div>
+                    </div>
+                    <div class="help-step-item step-event">
+                        <span class="step-num">2</span>
+                        <div>
+                            <strong>說出發生什麼事（因為……）</strong>
+                            <p>例如：因為你撞到我還對我大吼、因為我現在也要用橡皮擦。</p>
+                        </div>
+                    </div>
+                    <div class="help-step-item step-need">
+                        <span class="step-num">3</span>
+                        <div>
+                            <strong>說出我的希望（我希望……）</strong>
+                            <p>例如：我希望你可以好好跟我說、希望你可以先還給我。</p>
+                        </div>
+                    </div>
+                </div>
+                <p class="help-tip">💡 小秘訣：不需要一次就說得超完美！可以先說心情，再回答對方的問題；想不到怎麼說時，隨時可以點「💡 魔鏡提示」喔！</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="comic-btn btn-primary btn-md" data-close-modal="modal-help">我知道了！</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         彈出視窗二：魔鏡提示與學習鷹架 (modal-hint)
+         ============================================================ -->
+    <div id="modal-hint" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hint-modal-title" aria-hidden="true">
+        <div class="comic-modal modal-lg">
+            <div class="modal-header header-purple">
+                <div class="hint-header-brand">
+                    <div id="hint-mirror-slot" class="hint-mirror-mini"></div>
+                    <h3 id="hint-modal-title" class="modal-title">✨ 一起來把話語變身吧！</h3>
+                </div>
+                <button id="btn-hint-close" type="button" class="modal-close-btn" aria-label="關閉提示">✕</button>
+            </div>
+
+            <div class="modal-body hint-modal-body">
+                <div class="hint-section">
+                    <h4 class="hint-section-title">1. 我覺得……（選一個符合你心情的詞）</h4>
+                    <div id="hint-emotions-group" class="hint-chips-group"></div>
+                </div>
+
+                <div class="hint-section">
+                    <h4 class="hint-section-title">2. 因為……（說說發生了什麼事）</h4>
+                    <div id="hint-events-group" class="hint-chips-group"></div>
+                </div>
+
+                <div class="hint-section">
+                    <h4 class="hint-section-title">3. 我希望……（讓對方知道你期待他怎麼做）</h4>
+                    <div id="hint-needs-group" class="hint-chips-group"></div>
+                </div>
+
+                <div class="hint-preview-box">
+                    <span class="hint-preview-label">即時句子預覽：</span>
+                    <p id="hint-preview-text" class="hint-preview-text">我覺得＿＿，因為＿＿，我希望＿＿。</p>
+                </div>
+            </div>
+
+            <div class="modal-footer hint-modal-footer">
+                <button id="btn-hint-apply" type="button" class="comic-btn btn-primary btn-md">✨ 帶入輸入框</button>
+                <button id="btn-hint-template" type="button" class="comic-btn btn-sky btn-md">📝 套用空白句型</button>
+                <button id="btn-hint-reset" type="button" class="comic-btn btn-yellow btn-md">🔄 重新選擇</button>
+                <button id="btn-hint-self" type="button" class="comic-btn btn-white btn-md">✏️ 我想自己說</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         彈出視窗三：語音輸入首次隱私提醒 (modal-voice-privacy)
+         ============================================================ -->
+    <div id="modal-voice-privacy" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="voice-privacy-title" aria-hidden="true">
+        <div class="comic-modal modal-sm">
+            <div class="modal-header header-sky">
+                <h3 id="voice-privacy-title" class="modal-title">🎤 語音輸入小提醒</h3>
+                <button id="btn-voice-privacy-close" type="button" class="modal-close-btn" aria-label="關閉">✕</button>
+            </div>
+            <div class="modal-body">
+                <p class="privacy-text">瀏覽器會透過網路服務幫你把聲音轉成文字，<strong>本遊戲不會保存任何錄音</strong>。</p>
+                <p class="privacy-text">為了保護隱私，說話時<strong>請不要說出自己的真實姓名或個人資料</strong>喔！等一下若跳出權限視窗，請點選「允許」。</p>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-voice-privacy-confirm" type="button" class="comic-btn btn-primary btn-md">我知道了，開始說話</button>
+                <button id="btn-voice-privacy-cancel" type="button" class="comic-btn btn-white btn-md">先改用打字</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         彈出視窗四：重新開始確認 (modal-restart)
+         ============================================================ -->
+    <div id="modal-restart" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="restart-modal-title" aria-hidden="true">
+        <div class="comic-modal modal-sm">
+            <div class="modal-header">
+                <h3 id="restart-modal-title" class="modal-title">🔄 要重新開始冒險嗎？</h3>
+                <button id="btn-restart-close" type="button" class="modal-close-btn" aria-label="關閉">✕</button>
+            </div>
+            <div class="modal-body">
+                <p class="privacy-text">重新開始會把關卡進度與魔鏡能量重設，回到第一關重新挑戰喔！確定要再玩一次嗎？</p>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-restart-confirm" type="button" class="comic-btn btn-primary btn-md">確定重新開始</button>
+                <button id="btn-restart-cancel" type="button" class="comic-btn btn-white btn-md">先不要</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         教師除錯面板（僅當 config.js 的 DEBUG_MODE = true 時顯示）
+         ============================================================ -->
+    <aside id="teacher-debug-panel" class="teacher-debug-panel" aria-label="教師除錯面板" hidden>
+        <div class="debug-header">
+            <strong>🛠️ 教師除錯面板 (DEBUG_MODE)</strong>
+            <button id="btn-debug-toggle" type="button" class="debug-mini-btn">收合除錯面板 ▼</button>
+        </div>
+        <div id="debug-panel-body" class="debug-body">
+            <div class="debug-controls">
+                <div id="debug-stage-buttons" class="debug-stage-buttons"></div>
+                <button id="btn-debug-reset-stage" type="button" class="debug-mini-btn btn-danger-mini">重置本關</button>
+            </div>
+            <div id="debug-panel-content" class="debug-content"></div>
+        </div>
+    </aside>
+
+    <!-- ============================================================
+         原生 JavaScript 腳本（依相依順序載入，不使用 ES Modules 以支援直接雙擊 file:// 開啟）
+         ============================================================ -->
+    <script src="js/config.js"></script>
+    <script src="js/keywords.js"></script>
+    <script src="js/scenarios.js"></script>
+    <script src="js/dialogueEngine.js"></script>
+    <script src="js/speech.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

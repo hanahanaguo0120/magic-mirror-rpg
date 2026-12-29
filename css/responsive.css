@@ -1,0 +1,323 @@
+/**
+ * ============================================================
+ * 魔鏡魔鏡話語變身術 — RWD 響應式與虛擬鍵盤適配 (responsive.css)
+ * ============================================================
+ * 涵蓋裝置尺寸：
+ * - 極小手機：320×568
+ * - 常見手機：375×667、390×844、430×932
+ * - 直向平板：768×1024、820×1180
+ * - 橫向平板與筆電／桌機：1024×768、1366×768、1920×1080
+ * ============================================================
+ */
+
+/* ============================================================
+   1. 極小螢幕保護 (<= 360px，例如 320×568)
+   ============================================================ */
+@media (max-width: 360px) {
+    .game-hud {
+        padding: 6px 8px;
+        gap: 6px;
+    }
+
+    .hud-stage-name {
+        font-size: 14.5px;
+    }
+
+    .energy-widget {
+        min-width: 108px;
+    }
+
+    .npc-portrait-slot {
+        width: 132px;
+        height: 148px;
+    }
+
+    .stage-narration-text {
+        font-size: 12.5px;
+    }
+
+    .npc-dialogue-text {
+        font-size: 16px;
+    }
+
+    .player-action-buttons {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .btn-submit-main {
+        grid-column: 1 / -1;
+    }
+
+    .player-input-row.no-voice-btn .player-action-buttons {
+        grid-template-columns: 1fr 1.2fr;
+    }
+
+    .player-input-row.no-voice-btn .btn-submit-main {
+        grid-column: auto;
+    }
+
+    .btn-action {
+        font-size: 14px;
+        padding: 8px 6px;
+    }
+}
+
+/* ============================================================
+   2. 手機虛擬鍵盤開啟時（由 ui.js 透過 visualViewport API 動態加上 .keyboard-open）
+   目標：縮小上方場景、暫時收起非必要裝飾，保留 NPC 對話＋輸入框＋送出按鈕
+   ============================================================ */
+body.keyboard-open .screen-game {
+    min-height: var(--vvh, 100dvh);
+    padding-top: 4px;
+    padding-bottom: 6px;
+}
+
+body.keyboard-open .game-layout {
+    min-height: auto;
+    gap: 6px;
+}
+
+body.keyboard-open .stage-narration-banner,
+body.keyboard-open .npc-visual-column,
+body.keyboard-open .player-last-reply,
+body.keyboard-open .mirror-mini-slot {
+    display: none;
+}
+
+body.keyboard-open .game-stage-area {
+    min-height: auto;
+    padding: 8px 10px;
+}
+
+body.keyboard-open .stage-actors-grid {
+    margin-top: 0;
+}
+
+body.keyboard-open .comic-speech-bubble::before,
+body.keyboard-open .comic-speech-bubble::after {
+    display: none;
+}
+
+body.keyboard-open .comic-speech-bubble {
+    padding: 8px 12px;
+}
+
+body.keyboard-open .npc-dialogue-text {
+    font-size: 15.5px;
+    line-height: 1.4;
+}
+
+body.keyboard-open .player-dock {
+    padding: 8px 10px;
+    gap: 6px;
+}
+
+body.keyboard-open .mirror-feedback-bar {
+    padding: 6px 8px;
+}
+
+body.keyboard-open .player-textarea {
+    min-height: 48px;
+}
+
+/* ============================================================
+   3. 直向平板 (768×1024、820×1180)
+   ============================================================ */
+@media (min-width: 640px) {
+    .stage-cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .complete-badges-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .hud-game-badge {
+        display: inline-block;
+    }
+
+    .energy-widget {
+        min-width: 168px;
+    }
+}
+
+/* ============================================================
+   4. 橫向平板與電腦桌機 (>= 880px，接近 16:9 漫畫 RPG 舞台構圖)
+   測試目標：1024×768、1366×768、1920×1080
+   ============================================================ */
+@media (min-width: 880px) {
+    .screen-game {
+        padding: 12px 18px 14px;
+        justify-content: center;
+    }
+
+    .game-layout {
+        min-height: min(calc(100dvh - 26px), 740px);
+        gap: 10px;
+    }
+
+    .game-hud {
+        padding: 10px 16px;
+    }
+
+    .hud-stage-name {
+        font-size: 19px;
+    }
+
+    .energy-widget {
+        min-width: 210px;
+    }
+
+    /* 中央大面積漫畫場景：人物立繪與不規則對話框左右並排 */
+    .game-stage-area {
+        flex: 1;
+        min-height: 330px;
+        max-height: 440px;
+        padding: 14px 24px 12px;
+    }
+
+    .stage-narration-banner {
+        max-width: 880px;
+        padding: 9px 14px;
+    }
+
+    .stage-narration-text {
+        font-size: 15px;
+    }
+
+    .stage-actors-grid {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: flex-start;
+        gap: 24px;
+        margin-top: 6px;
+    }
+
+    .npc-visual-column {
+        flex: 0 0 260px;
+        align-items: center;
+    }
+
+    .npc-portrait-slot {
+        width: 246px;
+        height: 278px;
+    }
+
+    .npc-dialogue-column {
+        flex: 1;
+        align-self: center;
+        max-width: 660px;
+    }
+
+    /* 電腦版氣泡尖角改為指向左側人物 */
+    .comic-speech-bubble {
+        padding: 18px 22px 20px;
+    }
+
+    .comic-speech-bubble::before {
+        top: 38px;
+        left: -18px;
+        transform: none;
+        border-width: 12px 18px 12px 0;
+        border-color: transparent var(--color-ink) transparent transparent;
+    }
+
+    .comic-speech-bubble::after {
+        top: 41px;
+        left: -12px;
+        transform: none;
+        border-width: 9px 14px 9px 0;
+        border-color: transparent var(--color-white) transparent transparent;
+    }
+
+    .npc-dialogue-text {
+        font-size: 22px;
+    }
+
+    /* 下方玩家對話區橫向對齊 */
+    .player-dock {
+        padding: 12px 16px;
+        gap: 10px;
+    }
+
+    .player-input-row {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .textarea-wrapper {
+        flex: 1;
+    }
+
+    .player-textarea {
+        height: 100%;
+        min-height: 64px;
+    }
+
+    .player-action-buttons {
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .player-input-row.no-voice-btn .player-action-buttons {
+        display: flex;
+    }
+
+    .btn-action {
+        width: auto;
+        min-width: 112px;
+        padding: 10px 16px;
+        font-size: 16px;
+    }
+
+    .btn-submit-main {
+        min-width: 122px;
+    }
+}
+
+/* 1024×768 較矮寬螢幕微調：確保整個遊戲舞台與輸入區完整塞在一頁 */
+@media (min-width: 880px) and (max-height: 780px) {
+    .game-stage-area {
+        min-height: 290px;
+        max-height: 365px;
+        padding: 10px 20px 8px;
+    }
+
+    .npc-portrait-slot {
+        width: 215px;
+        height: 242px;
+    }
+
+    .npc-dialogue-text {
+        font-size: 20px;
+    }
+
+    .mirror-feedback-bar {
+        padding: 6px 10px;
+    }
+
+    .mirror-mini-slot {
+        width: 46px;
+        height: 50px;
+    }
+}
+
+/* 大螢幕 1920×1080 保持俐落居中不拉散 */
+@media (min-width: 1440px) {
+    .game-layout {
+        max-width: 1180px;
+        min-height: 760px;
+    }
+
+    .game-stage-area {
+        max-height: 460px;
+    }
+
+    .npc-portrait-slot {
+        width: 266px;
+        height: 300px;
+    }
+}
