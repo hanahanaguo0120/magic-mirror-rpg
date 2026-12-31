@@ -78,7 +78,7 @@
                 </div>
 
                 <div id="intro-dialogue-box" class="rpg-dialogue-panel" role="button" tabindex="0" aria-label="點擊繼續對話">
-                    <div class="rpg-speaker-tag" id="intro-speaker">魔鏡精靈</div>
+                    <div class="rpg-speaker-tag" id="intro-speaker">小花老師</div>
                     <p id="intro-dialogue-text" class="rpg-dialogue-text"></p>
                     <div class="rpg-dialogue-footer">
                         <div id="intro-step-dots" class="step-dots" aria-hidden="true"></div>
@@ -105,7 +105,7 @@
                     </div>
                     <div class="stages-header-right">
                         <div class="mini-energy-pill">
-                            <span aria-hidden="true">✨</span>
+                            <img src="assets/ui_star_energy.png" alt="" class="ui-inline-icon" aria-hidden="true" onerror="this.style.display='none'">
                             <span>魔鏡能量：</span>
                             <strong id="stages-energy-text">40 / 100</strong>
                         </div>
@@ -134,14 +134,14 @@
                         <div class="hud-title-group">
                             <span class="hud-game-badge">話語變身術</span>
                             <span id="hud-stage-index" class="hud-stage-num">1/3</span>
-                            <h2 id="hud-stage-title" class="hud-stage-name">走廊擦撞</h2>
+                            <h2 id="hud-stage-title" class="hud-stage-name">走廊碰撞</h2>
                         </div>
                     </div>
 
                     <div class="hud-right">
                         <div class="energy-widget" aria-label="魔鏡能量">
                             <div class="energy-label-row">
-                                <span class="energy-title">✨ 魔鏡能量</span>
+                                <span class="energy-title"><img src="assets/ui_star_energy.png" alt="" class="ui-inline-icon" aria-hidden="true" onerror="this.style.display='none'"> 魔鏡能量</span>
                                 <span id="energy-value" class="energy-value">40 / 100</span>
                             </div>
                             <div class="energy-track">
@@ -259,11 +259,11 @@
                                 <span id="btn-voice-text">語音輸入</span>
                             </button>
                             <button id="btn-hint" type="button" class="comic-btn btn-yellow btn-action">
-                                <span aria-hidden="true">💡</span>
+                                <img src="assets/ui_hint_bulb.png" alt="" class="ui-btn-icon" aria-hidden="true" onerror="this.style.display='none'">
                                 <span>魔鏡提示</span>
                             </button>
                             <button id="btn-submit" type="button" class="comic-btn btn-primary btn-action btn-submit-main">
-                                <span aria-hidden="true">✨</span>
+                                <img src="assets/ui_star_energy.png" alt="" class="ui-btn-icon" aria-hidden="true" onerror="this.style.display='none'">
                                 <span>送出</span>
                             </button>
                         </div>
@@ -276,6 +276,7 @@
              畫面五：通關成果 (screen-complete)
              ============================================================ -->
         <section id="screen-complete" class="screen screen-complete" aria-label="通關成果" aria-hidden="true">
+            <div id="complete-bg-slot" class="scene-bg-layer"></div>
             <div class="complete-bg-rays" aria-hidden="true"></div>
 
             <div class="complete-shell">
@@ -283,7 +284,8 @@
                     <div class="complete-glow-ring" aria-hidden="true"></div>
                     <div id="complete-mirror-slot" class="mirror-complete-slot anim-float"></div>
                     <div class="complete-energy-pill">
-                        <span>✨ 魔鏡能量滿滿：</span>
+                        <img src="assets/ui_star_energy.png" alt="" class="ui-inline-icon" aria-hidden="true" onerror="this.style.display='none'">
+                        <span>魔鏡能量滿滿：</span>
                         <strong id="complete-energy-value">100 / 100</strong>
                     </div>
                 </div>

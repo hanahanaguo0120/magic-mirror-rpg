@@ -91,7 +91,7 @@
             return;
         }
 
-        UI.renderMirror(els.introMirror, line.mirrorMood);
+        UI.renderGuide(els.introMirror, line.mirrorMood);
         if (els.introSpeaker) els.introSpeaker.textContent = line.speaker;
 
         // 更新進度圓點
@@ -315,7 +315,13 @@
         // 安全顯示學生原始輸入（純 textContent）
         UI.setPlayerLastReply(rawText);
 
-        // ---------- 類型 E：指責與攻擊（尖刺警告、禁止直接通關、保留文字讓學生修改） ----------
+        // 送出有效回答後自動清空輸入框（上方「你剛剛說」氣泡仍保留原句供參考，方便直接打下一句）
+        if (els.playerInput) {
+            els.playerInput.value = '';
+            updateCharCounter();
+        }
+
+        // ---------- 類型 E：指責與攻擊（尖刺警告、禁止直接通關） ----------
         if (result.resultType === T.TYPE_E) {
             gameState.consecutiveFailures++;
             UI.triggerSpikeWarning();
@@ -420,12 +426,6 @@
         UI.renderNpc(stage.npc.id, result.npcMood);
         UI.setNpcDialogue(result.npcLine, false);
         UI.setMirrorFeedback(result.mirrorMood, result.mirrorFeedback, '');
-
-        // 若已有收集到部分要素（C / D / F），清空輸入框方便學生接續補充下一句
-        if ((result.resultType === T.TYPE_C || result.resultType === T.TYPE_D || result.resultType === T.TYPE_F) && els.playerInput) {
-            els.playerInput.value = '';
-            updateCharCounter();
-        }
 
         UI.updateDebugPanel(gameState, lastEvalResult);
         checkAutoHintTrigger(stage);
@@ -585,7 +585,10 @@
             els.btnHint.addEventListener('click', function () {
                 if (gameState.isCompleted) return;
                 MagicMirror.Speech.stop();
-                UI.openHintModal(getStageById(gameState.currentStage), gameState);
+                // 玩家主動使用提示思考時，讓對手微微緩和並進入傾聽／思考表情
+                var stage = getStageById(gameState.currentStage);
+                UI.renderNpc(stage.npc.id, 'calm');
+                UI.openHintModal(stage, gameState);
             });
         }
 
@@ -770,9 +773,9 @@
             els.btnSoundToggle.setAttribute('aria-pressed', CONFIG.ENABLE_SOUND ? 'true' : 'false');
         }
 
-        // 渲染首頁與引導頁的原創背景與魔鏡精靈
+        // 渲染首頁與引導頁的校園背景與小花老師引導立繪
         UI.renderBackground(els.homeBg, 'home');
-        UI.renderMirror(els.homeMirror, 'happy');
+        UI.renderGuide(els.homeMirror, 'happy');
         UI.renderBackground(els.introBg, 'home');
 
         // 初始化語音偵測（不主動要求權限）

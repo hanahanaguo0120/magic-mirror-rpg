@@ -98,54 +98,74 @@
     var imageProbeCache = {}; // path -> 'ok' | 'fail' | 'pending'
 
     /**
-     * 將自訂圖片（若存在）掛載到指定容器，若圖片不存在則保留原本的原創 SVG
+     * 依序探測主圖片與備援圖片，載入成功才掛載 <img>，失敗則保留原本原創 SVG（絕不出現破圖）
      */
-    function applyCustomImageWithFallback(containerEl, imgPath, altText, className) {
-        if (!containerEl || !imgPath) return;
+    function applyAssetWithFallbackChain(containerEl, pathList, altText, className) {
+        if (!containerEl) return;
 
-        // 移除舊的自訂圖片標籤
         var oldImg = containerEl.querySelector('.custom-asset-img');
         if (oldImg) oldImg.remove();
         containerEl.classList.remove('has-custom-image');
 
-        var cached = imageProbeCache[imgPath];
-        if (cached === 'fail') {
-            return;
+        var candidates = [];
+        for (var i = 0; i < pathList.length; i++) {
+            if (pathList[i]) candidates.push(pathList[i]);
         }
+        if (candidates.length === 0) return;
 
-        var attachImg = function () {
+        var token = candidates.join('|');
+        containerEl.setAttribute('data-asset-path', token);
+
+        function attachImg(validPath) {
+            if (containerEl.getAttribute('data-asset-path') !== token) return;
+            var prev = containerEl.querySelector('.custom-asset-img');
+            if (prev) prev.remove();
             var img = document.createElement('img');
-            img.src = imgPath;
+            img.src = validPath;
             img.alt = altText || '';
             img.className = 'custom-asset-img ' + (className || '');
+            img.draggable = false;
             containerEl.appendChild(img);
             containerEl.classList.add('has-custom-image');
-        };
-
-        if (cached === 'ok') {
-            attachImg();
-            return;
         }
 
-        // 使用背景 Image 探測，載入成功才插入 DOM，避免畫面閃現破圖
-        var probe = new Image();
-        imageProbeCache[imgPath] = 'pending';
-        probe.onload = function () {
-            if (probe.naturalWidth > 0) {
-                imageProbeCache[imgPath] = 'ok';
-                // 確保容器目前仍在預期路徑上
-                if (containerEl.getAttribute('data-asset-path') === imgPath) {
-                    attachImg();
-                }
-            } else {
-                imageProbeCache[imgPath] = 'fail';
+        function tryNext(idx) {
+            if (idx >= candidates.length) return;
+            if (containerEl.getAttribute('data-asset-path') !== token) return;
+
+            var p = candidates[idx];
+            var cached = imageProbeCache[p];
+            if (cached === 'ok') {
+                attachImg(p);
+                return;
             }
-        };
-        probe.onerror = function () {
-            imageProbeCache[imgPath] = 'fail';
-        };
-        containerEl.setAttribute('data-asset-path', imgPath);
-        probe.src = imgPath;
+            if (cached === 'fail') {
+                tryNext(idx + 1);
+                return;
+            }
+
+            var probe = new Image();
+            probe.onload = function () {
+                if (probe.naturalWidth > 0) {
+                    imageProbeCache[p] = 'ok';
+                    attachImg(p);
+                } else {
+                    imageProbeCache[p] = 'fail';
+                    tryNext(idx + 1);
+                }
+            };
+            probe.onerror = function () {
+                imageProbeCache[p] = 'fail';
+                tryNext(idx + 1);
+            };
+            probe.src = p;
+        }
+
+        tryNext(0);
+    }
+
+    function applyCustomImageWithFallback(containerEl, imgPath, altText, className) {
+        applyAssetWithFallbackChain(containerEl, [imgPath], altText, className);
     }
 
     // ================================================================
@@ -448,7 +468,7 @@
     function createCharacterSVG(npcId, mood) {
         var face = buildFaceExpressionSVG(mood);
 
-        if (npcId === 'xiang') {
+        if (npcId === 'axiang' || npcId === 'xiang') {
             // 第一關：阿翔（黃色上衣、熱血刺刺頭、抱著一疊書）
             return (
                 '<svg class="svg-art svg-character" viewBox="0 0 280 320" aria-hidden="true">' +
@@ -477,7 +497,7 @@
             );
         }
 
-        if (npcId === 'qing') {
+        if (npcId === 'teammate' || npcId === 'qing') {
             // 第二關：小晴（可愛鮑伯短髮＋髮夾、水藍色校服襯衫、拿著橡皮擦）
             return (
                 '<svg class="svg-art svg-character" viewBox="0 0 280 320" aria-hidden="true">' +
@@ -748,6 +768,7 @@
             nextStageBadgeText: document.getElementById('next-stage-badge-text'),
             btnNextStage: document.getElementById('btn-next-stage'),
             // 通關成果畫面
+            completeBg: document.getElementById('complete-bg-slot'),
             completeMirror: document.getElementById('complete-mirror-slot'),
             completeBadges: document.getElementById('complete-badges-grid'),
             completeEnergy: document.getElementById('complete-energy-value'),
@@ -806,23 +827,46 @@
     }
 
     /**
-     * 渲染魔鏡精靈（含自動圖片替換）
+     * 渲染魔鏡道具圖示（優先使用 assets/ui_magic_mirror.png，失敗則自動顯示內建 SVG）
      */
     function renderMirror(containerEl, mood) {
         if (!containerEl) return;
         var m = mood || 'default';
         containerEl.innerHTML = createMirrorSVG(m);
         containerEl.setAttribute('data-mood', m);
-        var imgPath = MagicMirror.CONFIG.IMAGE_PATHS.mirror[m];
-        applyCustomImageWithFallback(containerEl, imgPath, '魔鏡精靈', 'custom-mirror-img');
+        var uiPaths = MagicMirror.CONFIG.IMAGE_PATHS.ui || {};
+        applyCustomImageWithFallback(containerEl, uiPaths.mirror, '魔法手持鏡', 'custom-mirror-img');
     }
 
     /**
-     * 渲染 NPC 立繪（含自動圖片替換與情緒標籤）
+     * 渲染引導角色：小花老師（優先使用 assets/char_hana_guide.png，失敗則自動顯示內建 SVG）
+     */
+    function renderGuide(containerEl, mood) {
+        if (!containerEl) return;
+        var m = mood || 'default';
+        containerEl.innerHTML = createMirrorSVG(m);
+        containerEl.setAttribute('data-mood', m);
+        var guidePaths = MagicMirror.CONFIG.IMAGE_PATHS.guide || {};
+        applyCustomImageWithFallback(containerEl, guidePaths.hana, '小花老師', 'custom-guide-img');
+    }
+
+    /**
+     * 取得角色立繪主路徑與同角色平滑備援路徑
+     */
+    function getNpcAssetChain(npcId, mood) {
+        var chars = MagicMirror.CONFIG.IMAGE_PATHS.characters || {};
+        var fallbacks = MagicMirror.CONFIG.IMAGE_PATHS.characterFallbacks || {};
+        var primary = chars[npcId] ? chars[npcId][mood] : null;
+        var backup = fallbacks[npcId] ? fallbacks[npcId][mood] : null;
+        return [primary, backup];
+    }
+
+    /**
+     * 渲染 NPC 立繪（含動態表情切換與防破圖備援）
      */
     var MOOD_LABELS = {
         angry: '生氣中',
-        defensive: '有點防備',
+        defensive: '有點防衛',
         calm: '冷靜傾聽',
         happy: '開心和解'
     };
@@ -843,9 +887,7 @@
             els.npcMoodBadge.className = 'npc-mood-badge mood-' + m;
         }
 
-        var charPaths = MagicMirror.CONFIG.IMAGE_PATHS.characters[npcId];
-        var imgPath = charPaths ? charPaths[m] : null;
-        applyCustomImageWithFallback(els.gameNpc, imgPath, '關卡角色立繪', 'custom-npc-img');
+        applyAssetWithFallbackChain(els.gameNpc, getNpcAssetChain(npcId, m), '關卡角色立繪', 'custom-npc-img');
     }
 
     /**
@@ -933,6 +975,9 @@
             els.energyFloat.className = 'energy-float-badge ' + (delta > 0 ? 'is-gain' : 'is-loss');
             void els.energyFloat.offsetWidth;
             els.energyFloat.classList.add('anim-float-up');
+        } else if (els.energyFloat) {
+            els.energyFloat.textContent = '';
+            els.energyFloat.className = 'energy-float-badge';
         }
     }
 
@@ -1025,10 +1070,9 @@
 
                 var npcWrap = document.createElement('div');
                 npcWrap.className = 'stage-card-npc';
-                npcWrap.innerHTML = createCharacterSVG(stage.npc.id, isCompleted ? 'happy' : stage.npc.initialMood);
-                var charPaths = MagicMirror.CONFIG.IMAGE_PATHS.characters[stage.npc.id];
-                var charImgPath = charPaths ? charPaths[isCompleted ? 'happy' : stage.npc.initialMood] : null;
-                applyCustomImageWithFallback(npcWrap, charImgPath, stage.npc.name, 'custom-npc-img');
+                var cardMood = isCompleted ? 'happy' : stage.npc.initialMood;
+                npcWrap.innerHTML = createCharacterSVG(stage.npc.id, cardMood);
+                applyAssetWithFallbackChain(npcWrap, getNpcAssetChain(stage.npc.id, cardMood), stage.npc.name, 'custom-npc-img');
                 preview.appendChild(npcWrap);
 
                 var chapterTag = document.createElement('span');
@@ -1092,7 +1136,8 @@
      */
     function renderCompleteScreen(stages, progress, energy) {
         var content = MagicMirror.COMPLETE_CONTENT;
-        renderMirror(els.completeMirror, 'happy');
+        renderBackground(els.completeBg, 'ending');
+        renderGuide(els.completeMirror, 'happy');
         updateEnergy(energy, 0);
 
         if (els.completeTitle) els.completeTitle.textContent = content.title;
@@ -1451,6 +1496,7 @@
         showScreen: showScreen,
         renderBackground: renderBackground,
         renderMirror: renderMirror,
+        renderGuide: renderGuide,
         renderNpc: renderNpc,
         setNpcDialogue: setNpcDialogue,
         setMirrorFeedback: setMirrorFeedback,
